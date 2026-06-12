@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid">
+  <div class="card">
+    <h1>Generate a fertility report</h1>
+    {% if not inhouse_ok %}
+    <div class="alert">In-house frequency database not found — counts will show as “—”.
+      Build it with <code>python3 build_fertility_db.py</code>.</div>
+    {% endif %}
+    <form method="post" action="/reports" enctype="multipart/form-data" class="form" id="report-form">
+      <label>Sample / Accession <span class="req">*</span>
+        <input type="text" name="sample" required placeholder="Accession-ID / Patient Name">
+      </label>
+      <label>Gender <span class="req">*</span>
+        <select name="gender" required>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+        </select>
+      </label>
+      <label>Referred by
+        <input type="text" name="referrer" placeholder="Dr. Referring Clinician, Clinic">
+      </label>
+      <label>Clinical history
+        <textarea name="phenotype" rows="5" placeholder="Presenting history, prior cycles, AMH, karyotype, indication…"></textarea>
+      </label>
+      <label>Polymorphism Excel (.xlsx) <span class="req">*</span>
+        <input type="file" name="file" accept=".xlsx,.xls" required>
+      </label>
+      <button type="submit" class="btn primary" id="submit-btn">Generate report</button>
+      <p class="hint">The pipeline parses the variants, applies the two-tier reporting rules, annotates
+        in-house cohort counts, and produces an HTML report and a print-ready PDF.</p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Recent reports</h2>
+    {% if jobs %}
+    <table class="list">
+      <thead><tr><th>Sample</th><th>Gender</th><th>Status</th><th>Created (UTC)</th></tr></thead>
+      <tbody>
+        {% for j in jobs %}
+        <tr onclick="location.href='/reports/{{ j.id }}'">
+          <td>{{ j.sample }}</td>
+          <td>{{ j.gender }}</td>
+          <td><span class="badge {{ j.status }}">{{ j.status }}</span></td>
+          <td>{{ j.created }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No reports yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('report-form').addEventListener('submit', function () {
+    var b = document.getElementById('submit-btn');
+    b.disabled = true; b.textContent = 'Uploading…';
+  });
+</script>
+{% endblock %}

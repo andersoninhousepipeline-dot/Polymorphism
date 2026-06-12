@@ -1,0 +1,23 @@
+# Keep PHI / data / large files out of the build context.
+# (Note: webapp/templates/*.html ARE needed — only exclude data/report artefacts.)
+Test/
+Test-2/
+Raw-Data/
+fastp_output/
+OUTPUT/
+webapp/data/
+output/
+Fertility_Report_*
+Fertility_Coverage_Report*
+Polymorphism*.xlsx
+Polymorhism*.xlsx
+Gene,_rsID_wise_Interpretation_*.xlsx
+*.bed
+*.parquet
+*.tsv
+*.db
+*.bam
+.paper_link_cache.json
+__pycache__/
+*.pyc
+.git/

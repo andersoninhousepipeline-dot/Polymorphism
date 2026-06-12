@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block head_title %}{{ title }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a href="/" class="brand">Anderson <span>Clinical Genetics</span></a>
+      <nav><a href="/">New report</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">
+    <div class="wrap">Fertility Genetics Report Service &middot; for authorised clinical use only</div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

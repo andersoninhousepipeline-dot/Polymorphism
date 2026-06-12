@@ -1,0 +1,9 @@
+# Fertility Genetics Report — runtime dependencies
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+jinja2==3.1.6
+python-multipart==0.0.6
+openpyxl>=3.1
+reportlab==4.0.9
+# only needed to (re)build the in-house frequency DB:
+pyarrow>=15

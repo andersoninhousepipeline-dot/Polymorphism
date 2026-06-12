@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" id="report" data-jid="{{ job.id }}" data-status="{{ job.status }}">
+  <div class="row-between">
+    <a href="/" class="back">&larr; All reports</a>
+    <form method="post" action="/reports/{{ job.id }}/delete"
+          onsubmit="return confirm('Delete this report permanently?')">
+      <button class="btn danger small" type="submit">Delete</button>
+    </form>
+  </div>
+  <h1>{{ job.sample }}</h1>
+  <p class="meta">{{ job.gender }}{% if job.referrer %} &middot; {{ job.referrer }}{% endif %}
+     &middot; created {{ job.created }} UTC</p>
+
+  <div id="status-box">
+    <div class="status-line">
+      <span class="badge {{ job.status }}" id="status-badge">{{ job.status }}</span>
+      <span id="status-text" class="muted"></span>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="counts" id="counts"></div>
+
+    <details class="editor" id="editor-wrap">
+      <summary>Edit tier assignment (sign-out)</summary>
+      <p class="muted small">Reassign each variant's reporting tier, then regenerate the HTML + PDF.
+         Use <b>Exclude</b> to drop a variant from the report (reversible — it stays listed here).</p>
+      <form method="post" action="/reports/{{ job.id }}/retier" id="retier-form">
+        <table class="list editor-table"><tbody id="editor-rows"></tbody></table>
+        <button class="btn primary" type="submit">Apply &amp; regenerate</button>
+      </form>
+    </details>
+
+    <div class="actions">
+      <a class="btn primary" id="dl-pdf" target="_blank">Download PDF</a>
+      <a class="btn" id="dl-html" target="_blank">Download HTML</a>
+      <a class="btn" id="view-html" target="_blank">Open report</a>
+    </div>
+    <iframe id="preview" class="preview" title="Report preview"></iframe>
+  </div>
+
+  <div id="error-box" style="display:none" class="alert error"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const jid = document.getElementById('report').dataset.jid;
+const statusBadge = document.getElementById('status-badge');
+const statusText  = document.getElementById('status-text');
+const resultBox   = document.getElementById('result');
+const errorBox    = document.getElementById('error-box');
+
+const TIERS = [['PRIMARY','Primary'],['SECONDARY','Secondary'],['WES','Supporting'],['EXCLUDED','Exclude']];
+
+function buildEditor(rows) {
+  const tb = document.getElementById('editor-rows');
+  tb.innerHTML = '';
+  (rows || []).forEach(v => {
+    const opts = TIERS.map(([val,lab]) =>
+      `<option value="${val}" ${v.tier===val?'selected':''}>${lab}</option>`).join('');
+    tb.insertAdjacentHTML('beforeend',
+      `<tr>
+         <td><b>${v.gene}</b></td>
+         <td>${v.rsid}</td>
+         <td>${v.gt}</td>
+         <td><select name="tier_${v.rsid}">${opts}</select></td>
+       </tr>`);
+  });
+}
+
+function render(job) {
+  statusBadge.className = 'badge ' + job.status;
+  statusBadge.textContent = job.status;
+  if (job.status === 'queued')  statusText.textContent = 'Waiting to start…';
+  if (job.status === 'running') statusText.textContent = 'Building report…';
+
+  if (job.status === 'done') {
+    statusText.textContent = '';
+    const s = job.summary || {};
+    document.getElementById('counts').innerHTML =
+      `<span class="chip primary">${s.primary||0} primary</span>` +
+      `<span class="chip secondary">${s.secondary||0} secondary</span>` +
+      `<span class="chip wes">${s.wes||0} supporting</span>` +
+      `<span class="chip">${s.total_variants||0} variants</span>` +
+      `<span class="chip">${s.inhouse_annotated||0} in-house annotated</span>`;
+    buildEditor(job.reported_full || job.reported);
+    const bust = '?t=' + Date.now();
+    document.getElementById('dl-pdf').href   = `/reports/${jid}/download/pdf`;
+    document.getElementById('dl-html').href  = `/reports/${jid}/download/html`;
+    document.getElementById('view-html').href= `/reports/${jid}/view`;
+    document.getElementById('preview').src   = `/reports/${jid}/view` + bust;
+    if (!job.pdf) document.getElementById('dl-pdf').style.display = 'none';
+    resultBox.style.display = 'block';
+    errorBox.style.display = 'none';
+    return true;
+  }
+  if (job.status === 'error') {
+    errorBox.style.display = 'block';
+    errorBox.textContent = 'Report failed: ' + (job.error || 'unknown error');
+    return true;
+  }
+  resultBox.style.display = 'none';
+  return false;
+}
+
+async function poll() {
+  try {
+    const r = await fetch(`/api/reports/${jid}`);
+    const job = await r.json();
+    if (render(job)) return;
+  } catch (e) { /* keep polling */ }
+  setTimeout(poll, 2000);
+}
+poll();
+</script>
+{% endblock %}

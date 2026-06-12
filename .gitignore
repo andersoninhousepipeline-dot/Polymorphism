@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# PHI / patient data — MUST NEVER be committed
+# ─────────────────────────────────────────────────────────────────────────────
+Test/
+Test-2/
+Raw-Data/
+fastp_output/
+OUTPUT/
+webapp/data/
+output/
+*.bam
+*.bai
+*.fastq
+*.fastq.gz
+*.vcf
+*.vcf.gz
+# patient variant / coverage spreadsheets and generated reports
+Polymorphism*.xlsx
+Polymorhism*.xlsx
+Fertility_Coverage_Report*
+Fertility_Report_*
+*.pdf
+*.html
+# web app Jinja templates are source — keep them despite the *.html rule above
+!webapp/templates/
+!webapp/templates/*.html
+samples.txt
+
+# Panel interpretation Excels — contain prior-patient case names (PHI)
+Gene,_rsID_wise_Interpretation_*.xlsx
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Large / derived data (rebuildable, not source)
+# ─────────────────────────────────────────────────────────────────────────────
+fertility_inhouse.db
+*.parquet
+*.tsv
+*.bed
+.paper_link_cache.json
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Python / tooling
+# ─────────────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.~lock.*#
+.DS_Store
